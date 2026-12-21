@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://toolkits.paxtechnologyservices.com/sitemap.xml

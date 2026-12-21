@@ -1,0 +1,7 @@
+.DS_Store
+__pycache__/
+*.zip
+*.xlsx
+*.docx
+*.pptx
+TEAM-LICENSE.pdf
