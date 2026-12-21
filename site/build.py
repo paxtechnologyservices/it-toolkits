@@ -655,6 +655,13 @@ def build():
         f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}\n</urlset>\n',
         encoding="utf-8",
     )
+    # IndexNow key file
+    idx_key = ROOT / "site" / "indexnow.key"
+    if idx_key.exists():
+        k = idx_key.read_text(encoding="utf-8").strip()
+        if k:
+            (DOCS / f"{k}.txt").write_text(k + "\n", encoding="utf-8")
+
     print(f"Built {len(pages)} pages + CNAME + robots.txt + sitemap.xml into {DOCS}")
 
 if __name__ == "__main__":
