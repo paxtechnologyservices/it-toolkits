@@ -192,6 +192,11 @@ def home_page() -> str:
     <h2>Latest Articles</h2>
     <div class="grid grid-2">
       <article class="card">
+        <span class="pill">SMALL BUSINESS SECURITY</span>
+        <h3><a href="/articles/security-policy-review-2027/">6 security policy checks to start 2027 with</a></h3>
+        <p>Review policy owners, user access, backups, supplier payment changes and staff acknowledgments.</p>
+      </article>
+      <article class="card">
         <span class="pill">PROCUREMENT &amp; RFP</span>
         <h3><a href="/articles/weight-it-rfp-scorecard/">How to weight an IT RFP scorecard so the loudest sales team doesn't win</a></h3>
         <p>Why mandatory pass/fail gates, pre-locked category weights, and 3-Year TCO math beat polished vendor demos every time.</p>
@@ -449,6 +454,33 @@ def article_3() -> str:
 </article>
 """
 
+def article_security_policy() -> str:
+    import html
+    import markdown
+
+    source = (ROOT / "site" / "security-policy-review-2027.md").read_text(encoding="utf-8").strip()
+    parts = source.split("\n\n", 1)
+    rendered = markdown.markdown(parts[1], extensions=["tables"])
+    rendered = rendered.replace("<table>", '<div style="overflow-x:auto"><table>').replace("</table>", "</table></div>")
+    return f"""
+<article class="section">
+  <div class="wrap prose">
+    <p class="kicker">PTS Practitioner Guide  |  Small Business Security</p>
+    <h1>6 security policy checks to start 2027 with</h1>
+    <p class="lead">{html.escape(parts[0])}</p>
+    {rendered}
+    <div class="cta-box">
+      <h3>Small Business Security Policy Templates ($49)</h3>
+      <p>Start with editable policies and track reviews, staff acknowledgments and gaps in one workbook.</p>
+      <div class="actions">
+        <a class="btn" href="{gumroad('security-policy-templates', 'security-policy-review-2027').replace('&', '&amp;')}">View Security Policy Templates ($49)</a>
+      </div>
+    </div>
+    <p>Related: <a href="/it-vendor-governance-toolkit/">IT vendor governance toolkit</a> and <a href="/ai-governance-policy-toolkit/">AI governance policy toolkit</a>.</p>
+  </div>
+</article>
+"""
+
 def build():
     if DOCS.exists():
         shutil.rmtree(DOCS)
@@ -629,13 +661,25 @@ def build():
             "How IT and Security leaders score 6 readiness pillars, close SharePoint oversharing and DLP red gates, and pick a high-ROI Wave 1 pilot.",
             article_3(),
         ),
+        (
+            "/articles/security-policy-review-2027/",
+            "6 security policy checks to start 2027 with",
+            "Six practical checks to make sure your small business security policies match how your team works in 2027.",
+            article_security_policy(),
+        ),
     ]
 
     for route, title, desc, body in pages:
         rel = route.strip("/")
         target_dir = DOCS / rel if rel else DOCS
         target_dir.mkdir(parents=True, exist_ok=True)
-        (target_dir / "index.html").write_text(layout(title, desc, route, body), encoding="utf-8")
+        page_html = layout(title, desc, route, body)
+        if route == "/articles/security-policy-review-2027/":
+            page_html = page_html.replace(
+                f"{DOMAIN}/assets/img/cover-wave1-complete-1280x720.png",
+                f"{DOMAIN}/assets/img/cover-security-policy-templates-1280x720.png",
+            )
+        (target_dir / "index.html").write_text(page_html, encoding="utf-8")
 
     # CNAME
     (DOCS / "CNAME").write_text("toolkits.paxtechnologyservices.com\n", encoding="utf-8")
@@ -648,7 +692,7 @@ def build():
 
     # sitemap.xml
     urls = "\n".join(
-        f"  <url><loc>{DOMAIN}{route}</loc><lastmod>{TODAY}</lastmod></url>"
+        f"  <url><loc>{DOMAIN}{route}</loc><lastmod>{"2026-12-31" if route in ("/", "/articles/security-policy-review-2027/") else TODAY}</lastmod></url>"
         for route, _, _, _ in pages
     )
     (DOCS / "sitemap.xml").write_text(
